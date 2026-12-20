@@ -150,10 +150,12 @@ function submitBooking() {
         date, time, duration, frequency, cleaningSuply, ironing1, fridge, windows, deepClean, movingClean, name, phone, email, address, city, postalCode, comments, code
     });
 
-    const preloader3 = document.getElementById('preloader3');
+    if (window.behjartaAntiBotCheck && !behjartaAntiBotCheck(name, phone, email)) return;
+
+const preloader3 = document.getElementById('preloader3');
     preloader3.style.display = 'block';
 
-    fetch('https://script.google.com/macros/s/AKfycbxxdlA1qsJyaMn6AIiRVQ3f09-rXrusaG98yxCCuS5ey5c4wt4Ux5dwr19UugDw7SBAcw/exec', {
+fetch('https://script.google.com/macros/s/AKfycbxxdlA1qsJyaMn6AIiRVQ3f09-rXrusaG98yxCCuS5ey5c4wt4Ux5dwr19UugDw7SBAcw/exec', {
         method: 'POST',
         body: formData
     })

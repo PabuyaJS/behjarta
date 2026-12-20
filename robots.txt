@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /contract.html
+Disallow: /avtal.html
+Disallow: /avsluta-prenumeration.html
+
+Sitemap: https://behjarta.com/sitemap.xml

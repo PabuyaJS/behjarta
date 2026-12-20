@@ -205,6 +205,8 @@ const formData = new URLSearchParams({
     date, time, duration, frequency, cleaningSuply, ironing1, fridge, windows, deepClean, movingClean, name, phone, email, address, city, postalCode, comments, code
 });
 
+if (window.behjartaAntiBotCheck && !behjartaAntiBotCheck(name, phone, email)) return;
+
 const preloader = document.getElementById('preloader');
 preloader.style.display = 'block';
 

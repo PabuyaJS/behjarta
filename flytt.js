@@ -120,10 +120,12 @@ function submitBooking() {
         }
     }
 
-    const preloader4 = document.getElementById('preloader4');
+    if (window.behjartaAntiBotCheck && !behjartaAntiBotCheck(name, phone, email)) return;
+
+const preloader4 = document.getElementById('preloader4');
     preloader4.style.display = 'block';
 
-    fetch('https://script.google.com/macros/s/AKfycbxxdlA1qsJyaMn6AIiRVQ3f09-rXrusaG98yxCCuS5ey5c4wt4Ux5dwr19UugDw7SBAcw/exec', {
+fetch('https://script.google.com/macros/s/AKfycbxxdlA1qsJyaMn6AIiRVQ3f09-rXrusaG98yxCCuS5ey5c4wt4Ux5dwr19UugDw7SBAcw/exec', {
         method: 'POST',
         body: new URLSearchParams(formValues)
     })

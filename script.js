@@ -1,3 +1,78 @@
+// Anti-bot guard for behjärta forms (added 2026-12-20).
+// Layers: honeypot field, time trap, and sanity validation that rejects
+// random-string submissions (e.g. name "xHdld34fohm") while letting real
+// Swedish names (å/ä/ö, hyphens, apostrophes, single names) through.
+(function () {
+  var pageLoadedAt = Date.now();
+  var MIN_FILL_MS = 3000;
+
+  function addHoneypot() {
+    if (document.getElementById('company_website')) return;
+    var hp = document.createElement('input');
+    hp.type = 'text';
+    hp.id = 'company_website';
+    hp.name = 'company_website';
+    hp.tabIndex = -1;
+    hp.autocomplete = 'off';
+    hp.setAttribute('aria-hidden', 'true');
+    hp.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;';
+    document.body.appendChild(hp);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addHoneypot);
+  } else {
+    addHoneypot();
+  }
+
+  function toast(msg) {
+    if (window.M && M.toast) M.toast({ html: msg, classes: 'red' });
+    else alert(msg);
+  }
+
+  function looksLikeRealName(v) {
+    v = (v || '').trim();
+    if (v.length < 2) return false;
+    if (/\d/.test(v)) return false;
+    if (/https?:|www\.|@/.test(v)) return false;
+    if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(v)) return false;
+    if (!/[aeiouyåäöéèü]/i.test(v)) return false;
+    if (/[bcdfghjklmnpqrstvwxz]{6,}/i.test(v.replace(/\s/g, ''))) return false;
+    return true;
+  }
+
+  function looksLikePhone(v) {
+    var digits = (v || '').replace(/[^\d]/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
+
+  function looksLikeEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v || '').trim());
+  }
+
+  // Returns true if the submission may proceed. Honeypot/time-trap hits
+  // fail silently; validation problems show a friendly Swedish message.
+  window.behjartaAntiBotCheck = function (name, phone, email) {
+    var hp = document.getElementById('company_website');
+    if (hp && hp.value) return false;
+    if (Date.now() - pageLoadedAt < MIN_FILL_MS) return false;
+    if (name && !looksLikeRealName(name)) {
+      toast('Vänligen ange ditt riktiga namn.');
+      return false;
+    }
+    if (phone && !looksLikePhone(phone)) {
+      toast('Vänligen ange ett giltigt telefonnummer.');
+      return false;
+    }
+    if (email && !looksLikeEmail(email)) {
+      toast('Vänligen ange en giltig e-postadress.');
+      return false;
+    }
+    return true;
+  };
+})();
+
+
 // Add this to the beginning of your script.js to debug
 console.log('Script.js loaded successfully');
 
@@ -196,6 +271,7 @@ function submitContact() {
     M.toast({html: 'Vänligen fyll i alla obligatoriska fält', classes: 'red'});
     return;
   }
+  if (window.behjartaAntiBotCheck && !behjartaAntiBotCheck(contactName, contactPhone, contactEmail)) return;
 
   const formData = new URLSearchParams({
     contactName, contactPhone, contactEmail, contactMessage
@@ -350,6 +426,8 @@ function submitAffiliate() {
     paymentMethod
   });
 
+  if (window.behjartaAntiBotCheck && !behjartaAntiBotCheck(affiliateName, affiliatePhone, affiliateEmail)) return;
+
   const preloader8 = document.getElementById('preloader8');
   preloader8.style.display = 'block';
 
@@ -433,6 +511,8 @@ function submitApplication() {
     jobDL,
     jobPersona 
   });
+
+  if (window.behjartaAntiBotCheck && !behjartaAntiBotCheck(jobName, jobPhone, jobEmail)) return;
 
   const preloader9 = document.getElementById('preloader9');
   preloader9.style.display = 'block';
