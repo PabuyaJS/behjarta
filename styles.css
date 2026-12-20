@@ -484,3 +484,6 @@ html, body {
       .no-point {
         list-style-type: none;
       }
+/* SEO: hero headings are h1, sized like the old h2 */
+h1 { font-size: 3.56rem; line-height: 110%; margin: 2.3733333333rem 0 1.424rem 0; }
+.section h1 { font-size: 1.8rem; margin-bottom: 2rem; }
